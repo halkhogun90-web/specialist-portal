@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Specialist Access — Control Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #14161c;
+    --panel: #1b1e27;
+    --panel-raised: #22252f;
+    --line: #2c303c;
+    --text: #e9ebf2;
+    --text-dim: #8b8fa3;
+    --gold: #e8a33d;
+    --gold-dim: #6b5027;
+    --teal: #4fd1c5;
+    --teal-dim: #23524d;
+    --danger: #e5646c;
+    --radius: 10px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body{
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(232,163,61,0.05), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(79,209,197,0.05), transparent 45%);
+    background-attachment: fixed;
+  }
+
+  .scanlines{
+    position: fixed; inset:0; pointer-events:none; z-index:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+    opacity:0.5;
+  }
+
+  .frame{
+    position:relative; z-index:1;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    min-height: 100%;
+  }
+
+  header.topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding-bottom: 28px; margin-bottom: 36px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .brand .dot{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px 1px rgba(232,163,61,0.7);
+  }
+
+  .status{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-dim);
+    display:flex; align-items:center; gap:8px;
+  }
+
+  .status .led{
+    width:7px; height:7px; border-radius:50%; background: var(--teal);
+    box-shadow: 0 0 6px 1px rgba(79,209,197,0.7);
+  }
+
+  /* ---------- VIEW SWITCHING ---------- */
+  .view{ display:none; animation: fadein .35s ease; }
+  .view.active{ display:block; }
+  @keyframes fadein{ from{ opacity:0; transform: translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- HOME ---------- */
+  .intro-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:.15em; text-transform:uppercase;
+    color: var(--gold); margin-bottom:14px;
+  }
+
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size: clamp(28px, 4vw, 40px);
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub{
+    color: var(--text-dim); font-size:15px; line-height:1.6;
+    max-width: 520px; margin: 0 0 40px;
+  }
+
+  .badge-grid{
+    display:grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+
+  @media (max-width: 640px){ .badge-grid{ grid-template-columns: 1fr; } }
+
+  .badge{
+    position:relative;
+    background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 28px 24px 24px;
+    text-align:left;
+    cursor:pointer;
+    color: var(--text);
+    font-family:'Inter', sans-serif;
+    transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    overflow:hidden;
+  }
+
+  .badge::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background: var(--accent, var(--gold));
+    opacity:.85;
+  }
+
+  .badge:hover{
+    transform: translateY(-3px);
+    border-color: var(--accent, var(--gold));
+    box-shadow: 0 12px 28px -12px rgba(0,0,0,.6);
+  }
+
+  .badge:focus-visible{
+    outline: 2px solid var(--accent, var(--gold));
+    outline-offset: 3px;
+  }
+
+  .badge .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color: var(--accent, var(--gold));
+    margin-bottom: 14px;
+    display:block;
+  }
+
+  .badge h2{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 22px; margin: 0 0 8px; font-weight:600;
+  }
+
+  .badge p{
+    color: var(--text-dim); font-size: 13.5px; line-height:1.55; margin: 0 0 18px;
+  }
+
+  .badge .go{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+
+  .badge .go svg{ transition: transform .18s ease; }
+  .badge:hover .go svg{ transform: translateX(3px); }
+
+  .badge.balancing{ --accent: var(--gold); }
+  .badge.liveops{ --accent: var(--teal); }
+
+  /* ---------- SUBPAGE HEADER ---------- */
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--text-dim);
+    background:none; border:none; cursor:pointer;
+    padding: 6px 0; margin-bottom: 22px;
+    transition: color .15s ease;
+  }
+  .back-link:hover{ color: var(--text); }
+
+  .page-eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    margin-bottom: 10px;
+  }
+
+  .view.balancing-view .page-eyebrow{ color: var(--gold); }
+  .view.liveops-view .page-eyebrow{ color: var(--teal); }
+
+  h2.page-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700; font-size: clamp(24px, 3.4vw, 32px);
+    margin: 0 0 10px;
+  }
+
+  .page-sub{
+    color: var(--text-dim); font-size: 14px; margin: 0 0 36px; max-width: 560px; line-height:1.6;
+  }
+
+  /* ---------- SHAPER / DOC LIST ---------- */
+  .item-grid{
+    display:grid; grid-template-columns: repeat(2, 1fr); gap: 14px;
+  }
+  @media (max-width: 640px){ .item-grid{ grid-template-columns: 1fr; } }
+
+  .item-card{
+    display:flex; align-items:center; gap:16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 18px;
+    text-decoration:none;
+    color: var(--text);
+    transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+
+  .item-card:hover{
+    border-color: var(--accent, var(--teal));
+    background: var(--panel-raised);
+    transform: translateY(-2px);
+  }
+
+  .item-card:focus-visible{
+    outline: 2px solid var(--accent, var(--teal));
+    outline-offset: 2px;
+  }
+
+  .item-index{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent, var(--teal));
+    background: color-mix(in srgb, var(--accent, var(--teal)) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent, var(--teal)) 40%, transparent);
+    border-radius: 6px;
+    width: 34px; height:34px;
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+
+  .item-body{ flex:1; min-width:0; }
+
+  .item-name{ font-size: 14.5px; font-weight:600; margin-bottom:3px; }
+  .item-meta{ font-family:'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .item-arrow{ color: var(--text-dim); flex-shrink:0; }
+
+  .liveops-view .item-card{ --accent: var(--teal); }
+  .balancing-view .item-card{ --accent: var(--gold); }
+
+  .placeholder-note{
+    margin-top: 28px;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--text-dim);
+    border-top: 1px dashed var(--line);
+    padding-top: 16px;
+  }
+
+  .empty-state{
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    padding: 32px 24px;
+    color: var(--text-dim);
+    font-size: 13.5px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div>
+
+<div class="frame">
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span> Specialist Access Portal</div>
+    <div class="status"><span class="led"></span> All systems nominal</div>
+  </header>
+
+  <!-- HOME VIEW -->
+  <section class="view home-view" id="view-home">
+    <div class="intro-eyebrow">Select your role</div>
+    <h1>Who's signing in today?</h1>
+    <p class="sub">Pick a specialty to open the tools and reference documents built for that role.</p>
+
+    <div class="badge-grid">
+      <button class="badge balancing" onclick="navigate('balancing')">
+        <span class="tag">Role 01</span>
+        <h2>Balancing Specialist</h2>
+        <p>Tune economy, difficulty, and progression documents for live and upcoming content.</p>
+        <span class="go">Enter workspace
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+
+      <button class="badge liveops" onclick="navigate('liveops')">
+        <span class="tag">Role 02</span>
+        <h2>LiveOps Specialist</h2>
+        <p>Pick a shaper to open the spreadsheet powering a specific event or config cycle.</p>
+        <span class="go">Enter workspace
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <!-- BALANCING VIEW -->
+  <section class="view balancing-view" id="view-balancing">
+    <button class="back-link" onclick="navigate('home')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      Back to role select
+    </button>
+
+    <div class="page-eyebrow">Balancing Specialist</div>
+    <h2 class="page-title">Choose Balancing document</h2>
+    <p class="page-sub">Select the document that matches what you're tuning. Links are placeholders for now — swap in your real sheet URLs when ready.</p>
+
+    <div class="item-grid" id="balancing-list"></div>
+    <div class="placeholder-note">Placeholder documents — replace hrefs in the source with your actual Google Sheets links.</div>
+  </section>
+
+  <!-- LIVEOPS VIEW -->
+  <section class="view liveops-view" id="view-liveops">
+    <button class="back-link" onclick="navigate('home')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      Back to role select
+    </button>
+
+    <div class="page-eyebrow">LiveOps Specialist</div>
+    <h2 class="page-title">Choose a shaper you want to use</h2>
+    <p class="page-sub">Each shaper opens its linked Google Sheet in a new tab. These are placeholder links — swap in the real spreadsheet URLs when they're ready.</p>
+
+    <div class="item-grid" id="liveops-list"></div>
+    <div class="placeholder-note">Placeholder shapers — replace hrefs in the source with your actual Google Sheets links.</div>
+  </section>
+</div>
+
+<script>
+  const balancingDocs = [
+    { name: "Economy Balancing", meta: "docs.google.com/…/PLACEHOLDER-1" },
+    { name: "Difficulty Curve", meta: "docs.google.com/…/PLACEHOLDER-2" },
+    { name: "Progression Rewards", meta: "docs.google.com/…/PLACEHOLDER-3" },
+  ];
+
+  const liveopsShapers = [
+    { name: "Event Shaper", meta: "docs.google.com/…/PLACEHOLDER-A" },
+    { name: "Offer Shaper", meta: "docs.google.com/…/PLACEHOLDER-B" },
+    { name: "Reward Shaper", meta: "docs.google.com/…/PLACEHOLDER-C" },
+    { name: "Leaderboard Shaper", meta: "docs.google.com/…/PLACEHOLDER-D" },
+  ];
+
+  function renderList(containerId, items){
+    const el = document.getElementById(containerId);
+    el.innerHTML = items.map((item, i) => `
+      <a class="item-card" href="https://docs.google.com/spreadsheets/d/PLACEHOLDER" target="_blank" rel="noopener noreferrer">
+        <span class="item-index">${String(i+1).padStart(2,'0')}</span>
+        <span class="item-body">
+          <span class="item-name">${item.name}</span>
+          <span class="item-meta">${item.meta}</span>
+        </span>
+        <span class="item-arrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+        </span>
+      </a>
+    `).join('');
+  }
+
+  renderList('balancing-list', balancingDocs);
+  renderList('liveops-list', liveopsShapers);
+
+  function navigate(view){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + view).classList.add('active');
+    window.location.hash = view === 'home' ? '' : view;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function routeFromHash(){
+    const hash = window.location.hash.replace('#','');
+    if(hash === 'balancing' || hash === 'liveops'){
+      navigate(hash);
+    } else {
+      navigate('home');
+    }
+  }
+
+  window.addEventListener('hashchange', routeFromHash);
+  routeFromHash();
+</script>
+
+</body>
+</html>
